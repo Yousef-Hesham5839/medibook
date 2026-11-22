@@ -4,7 +4,9 @@ import '../../../booking/data/models/appointment_model.dart';
 
 abstract class AppointmentsRemoteDataSource {
   Stream<List<AppointmentModel>> getPatientAppointments(String patientId);
+  Stream<List<AppointmentModel>> getAllAppointments();
   Future<void> cancelAppointment(String appointmentId);
+  Future<void> updateAppointmentStatus(String appointmentId, String newStatus);
 }
 
 class AppointmentsRemoteDataSourceImpl implements AppointmentsRemoteDataSource {
@@ -22,7 +24,17 @@ class AppointmentsRemoteDataSourceImpl implements AppointmentsRemoteDataSource {
       final list = snapshot.docs
           .map((doc) => AppointmentModel.fromJson(doc.data(), doc.id))
           .toList();
-      // ترتيب في الذاكرة لتجنب الحاجة لـ Composite Index
+      list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      return list;
+    });
+  }
+
+  @override
+  Stream<List<AppointmentModel>> getAllAppointments() {
+    return firestore.collection('appointments').snapshots().map((snapshot) {
+      final list = snapshot.docs
+          .map((doc) => AppointmentModel.fromJson(doc.data(), doc.id))
+          .toList();
       list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
       return list;
     });
@@ -30,9 +42,14 @@ class AppointmentsRemoteDataSourceImpl implements AppointmentsRemoteDataSource {
 
   @override
   Future<void> cancelAppointment(String appointmentId) async {
+    await updateAppointmentStatus(appointmentId, 'cancelled');
+  }
+
+  @override
+  Future<void> updateAppointmentStatus(String appointmentId, String newStatus) async {
     try {
       await firestore.collection('appointments').doc(appointmentId).update({
-        'status': 'cancelled',
+        'status': newStatus,
       });
     } catch (e) {
       throw ServerException(e.toString());

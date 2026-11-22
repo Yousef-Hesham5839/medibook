@@ -4,6 +4,7 @@ import '../models/doctor_model.dart';
 
 abstract class DoctorsRemoteDataSource {
   Future<List<DoctorModel>> getDoctors();
+  Future<void> addDoctor(DoctorModel doctor);
   Future<void> seedMockDoctors();
 }
 
@@ -26,6 +27,15 @@ class DoctorsRemoteDataSourceImpl implements DoctorsRemoteDataSource {
       return snapshot.docs
           .map((doc) => DoctorModel.fromJson(doc.data(), doc.id))
           .toList();
+    } catch (e) {
+      throw ServerException(e.toString());
+    }
+  }
+
+  @override
+  Future<void> addDoctor(DoctorModel doctor) async {
+    try {
+      await firestore.collection('doctors').add(doctor.toJson());
     } catch (e) {
       throw ServerException(e.toString());
     }

@@ -1,7 +1,10 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/l10n/app_localizations.dart';
+import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../auth/presentation/bloc/auth_state.dart';
 import '../../domain/entities/doctor_entity.dart';
 import '../../../booking/presentation/screens/booking_confirmation_screen.dart';
 
@@ -46,6 +49,9 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
     final doctor = widget.doctor;
     final dateFormat = DateFormat('EEE, d MMM yyyy');
 
+    final authState = context.watch<AuthBloc>().state;
+    final isAdmin = (authState is Authenticated) && (authState.user.role == 'admin');
+
     return Scaffold(
       appBar: AppBar(
         title: Text(doctor.name),
@@ -54,6 +60,7 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            // Doctor Header Card
             Container(
               color: Colors.white,
               padding: const EdgeInsets.all(20),
@@ -119,6 +126,7 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
             ),
             const SizedBox(height: 12),
 
+            // About / Bio Section
             Container(
               color: Colors.white,
               padding: const EdgeInsets.all(20),
@@ -146,51 +154,54 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
             ),
             const SizedBox(height: 12),
 
-            Container(
-              color: Colors.white,
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.selectDate,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  InkWell(
-                    onTap: () => _selectDate(context),
-                    borderRadius: BorderRadius.circular(12),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                      decoration: BoxDecoration(
-                        border: Border.all(color: Colors.grey[300]!),
-                        borderRadius: BorderRadius.circular(12),
+            if (!isAdmin) ...[
+              Container(
+                color: Colors.white,
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.selectDate,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
                       ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.calendar_today, color: Color(0xFF0A6EBD)),
-                          const SizedBox(width: 12),
-                          Text(
-                            dateFormat.format(_selectedDate),
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
+                    ),
+                    const SizedBox(height: 12),
+                    InkWell(
+                      onTap: () => _selectDate(context),
+                      borderRadius: BorderRadius.circular(12),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: Colors.grey[300]!),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.calendar_today, color: Color(0xFF0A6EBD)),
+                            const SizedBox(width: 12),
+                            Text(
+                              dateFormat.format(_selectedDate),
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
-                          ),
-                          const Spacer(),
-                          const Icon(Icons.arrow_drop_down, color: Colors.grey),
-                        ],
+                            const Spacer(),
+                            const Icon(Icons.arrow_drop_down, color: Colors.grey),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 12),
+              const SizedBox(height: 12),
+            ],
 
+            // Available Time Slots Section
             Container(
               color: Colors.white,
               padding: const EdgeInsets.all(20),
@@ -213,57 +224,87 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
 
                       return ChoiceChip(
                         label: Text(slot),
-                        selected: isSelected,
+                        selected: !isAdmin && isSelected,
                         selectedColor: const Color(0xFF0A6EBD),
                         labelStyle: TextStyle(
-                          color: isSelected ? Colors.white : Colors.black87,
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                          color: (!isAdmin && isSelected) ? Colors.white : Colors.black87,
+                          fontWeight: (!isAdmin && isSelected) ? FontWeight.bold : FontWeight.normal,
                         ),
-                        onSelected: (_) {
-                          setState(() {
-                            _selectedSlot = slot;
-                          });
-                        },
+                        onSelected: isAdmin
+                            ? null
+                            : (_) {
+                                setState(() {
+                                  _selectedSlot = slot;
+                                });
+                              },
                       );
                     }).toList(),
                   ),
                 ],
               ),
             ),
+
+            if (isAdmin)
+              Padding(
+                padding: const EdgeInsets.all(24.0),
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.amber.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Colors.amber[700]!),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(Icons.admin_panel_settings, color: Colors.amber[800]),
+                      const SizedBox(width: 12),
+                      const Expanded(
+                        child: Text(
+                          'Admin Preview Mode\nBooking is disabled for administrator account.',
+                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
             const SizedBox(height: 80),
           ],
         ),
       ),
-      bottomSheet: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, -4),
+      bottomSheet: isAdmin
+          ? null
+          : Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.05),
+                    blurRadius: 10,
+                    offset: const Offset(0, -4),
+                  ),
+                ],
+              ),
+              child: ElevatedButton(
+                onPressed: _selectedSlot == null
+                    ? null
+                    : () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => BookingConfirmationScreen(
+                              doctor: doctor,
+                              selectedDate: _selectedDate,
+                              selectedTime: _selectedSlot!,
+                            ),
+                          ),
+                        );
+                      },
+                child: Text(l10n.bookNow, style: const TextStyle(fontSize: 16)),
+              ),
             ),
-          ],
-        ),
-        child: ElevatedButton(
-          onPressed: _selectedSlot == null
-              ? null
-              : () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => BookingConfirmationScreen(
-                        doctor: doctor,
-                        selectedDate: _selectedDate,
-                        selectedTime: _selectedSlot!,
-                      ),
-                    ),
-                  );
-                },
-          child: Text(l10n.bookNow, style: const TextStyle(fontSize: 16)),
-        ),
-      ),
     );
   }
 }

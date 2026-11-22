@@ -34,7 +34,7 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       );
       final uid = credential.user!.uid;
       final doc = await _firestore.collection('users').doc(uid).get();
-      
+
       if (!doc.exists) {
         throw const AuthException('User record not found in Firestore.');
       }
@@ -59,11 +59,17 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         password: password,
       );
       final uid = credential.user!.uid;
+
+      // لو الإيميل هو إيميل المدير السري، يأخذ دور admin تلقائياً
+      final assignedRole = (email.trim().toLowerCase() == 'admin@medibook.com')
+          ? 'admin'
+          : role;
+
       final newUser = UserModel(
         id: uid,
         email: email.trim(),
         name: name.trim(),
-        role: role,
+        role: assignedRole,
       );
 
       await _firestore.collection('users').doc(uid).set(newUser.toJson());

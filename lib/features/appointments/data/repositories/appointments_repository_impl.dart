@@ -15,9 +15,19 @@ class AppointmentsRepositoryImpl implements AppointmentsRepository {
   }
 
   @override
+  Stream<List<AppointmentEntity>> getAllAppointments() {
+    return remoteDataSource.getAllAppointments();
+  }
+
+  @override
   Future<({Failure? failure, bool isSuccess})> cancelAppointment(String appointmentId) async {
+    return updateStatus(appointmentId, 'cancelled');
+  }
+
+  @override
+  Future<({Failure? failure, bool isSuccess})> updateStatus(String appointmentId, String newStatus) async {
     try {
-      await remoteDataSource.cancelAppointment(appointmentId);
+      await remoteDataSource.updateAppointmentStatus(appointmentId, newStatus);
       return (failure: null, isSuccess: true);
     } on ServerException catch (e) {
       return (failure: ServerFailure(e.message), isSuccess: false);
