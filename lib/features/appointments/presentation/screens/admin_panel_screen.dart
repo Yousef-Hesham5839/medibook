@@ -4,8 +4,6 @@ import '../../../../core/l10n/app_localizations.dart';
 import '../../../booking/domain/entities/appointment_entity.dart';
 import '../../../doctors/data/models/doctor_model.dart';
 import '../../../doctors/domain/repositories/doctors_repository.dart';
-import '../../../doctors/presentation/bloc/doctors_bloc.dart';
-import '../../../doctors/presentation/bloc/doctors_event.dart';
 import '../../domain/repositories/appointments_repository.dart';
 
 class AdminPanelScreen extends StatelessWidget {
@@ -16,6 +14,7 @@ class AdminPanelScreen extends StatelessWidget {
     final specCtrl = TextEditingController(text: 'Cardiology');
     final feeCtrl = TextEditingController(text: '400');
     final bioCtrl = TextEditingController(text: 'Experienced specialist.');
+    final imageCtrl = TextEditingController();
 
     showDialog(
       context: context,
@@ -25,13 +24,34 @@ class AdminPanelScreen extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Name (e.g. Dr. Ahmed)')),
+              TextField(
+                controller: nameCtrl,
+                decoration: const InputDecoration(labelText: 'Name (e.g. Dr. Ahmed)'),
+              ),
               const SizedBox(height: 8),
-              TextField(controller: specCtrl, decoration: const InputDecoration(labelText: 'Specialty')),
+              TextField(
+                controller: specCtrl,
+                decoration: const InputDecoration(labelText: 'Specialty'),
+              ),
               const SizedBox(height: 8),
-              TextField(controller: feeCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Fee (EGP)')),
+              TextField(
+                controller: feeCtrl,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'Fee (EGP)'),
+              ),
               const SizedBox(height: 8),
-              TextField(controller: bioCtrl, decoration: const InputDecoration(labelText: 'Bio')),
+              TextField(
+                controller: imageCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'Image URL (Optional)',
+                  hintText: 'https://example.com/photo.jpg',
+                ),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: bioCtrl,
+                decoration: const InputDecoration(labelText: 'Bio'),
+              ),
             ],
           ),
         ),
@@ -40,11 +60,15 @@ class AdminPanelScreen extends StatelessWidget {
           ElevatedButton(
             onPressed: () async {
               if (nameCtrl.text.isNotEmpty) {
+                final finalImageUrl = imageCtrl.text.trim().isNotEmpty
+                    ? imageCtrl.text.trim()
+                    : 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=500';
+
                 final newDoctor = DoctorModel(
                   id: '',
                   name: nameCtrl.text.trim(),
                   specialty: specCtrl.text.trim(),
-                  imageUrl: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=500',
+                  imageUrl: finalImageUrl,
                   rating: 5.0,
                   bio: bioCtrl.text.trim(),
                   availableSlots: const ['09:00 AM', '11:00 AM', '02:00 PM', '04:00 PM'],
@@ -52,7 +76,7 @@ class AdminPanelScreen extends StatelessWidget {
                 );
 
                 await getIt<DoctorsRepository>().addDoctor(newDoctor);
-                getIt<DoctorsBloc>().add(FetchDoctorsEvent());
+
                 if (ctx.mounted) Navigator.pop(ctx);
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(

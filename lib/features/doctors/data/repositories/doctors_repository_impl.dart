@@ -11,15 +11,8 @@ class DoctorsRepositoryImpl implements DoctorsRepository {
   DoctorsRepositoryImpl({required this.remoteDataSource});
 
   @override
-  Future<({Failure? failure, List<DoctorEntity>? doctors})> getDoctors() async {
-    try {
-      final doctors = await remoteDataSource.getDoctors();
-      return (failure: null, doctors: doctors);
-    } on ServerException catch (e) {
-      return (failure: ServerFailure(e.message), doctors: null);
-    } catch (e) {
-      return (failure: ServerFailure(e.toString()), doctors: null);
-    }
+  Stream<List<DoctorEntity>> getDoctorsStream() {
+    return remoteDataSource.getDoctorsStream();
   }
 
   @override
@@ -36,6 +29,40 @@ class DoctorsRepositoryImpl implements DoctorsRepository {
         consultationFee: doctor.consultationFee,
       );
       await remoteDataSource.addDoctor(model);
+      return (failure: null, isSuccess: true);
+    } on ServerException catch (e) {
+      return (failure: ServerFailure(e.message), isSuccess: false);
+    } catch (e) {
+      return (failure: ServerFailure(e.toString()), isSuccess: false);
+    }
+  }
+
+  @override
+  Future<({Failure? failure, bool isSuccess})> updateDoctor(DoctorEntity doctor) async {
+    try {
+      final model = DoctorModel(
+        id: doctor.id,
+        name: doctor.name,
+        specialty: doctor.specialty,
+        imageUrl: doctor.imageUrl,
+        rating: doctor.rating,
+        bio: doctor.bio,
+        availableSlots: doctor.availableSlots,
+        consultationFee: doctor.consultationFee,
+      );
+      await remoteDataSource.updateDoctor(model);
+      return (failure: null, isSuccess: true);
+    } on ServerException catch (e) {
+      return (failure: ServerFailure(e.message), isSuccess: false);
+    } catch (e) {
+      return (failure: ServerFailure(e.toString()), isSuccess: false);
+    }
+  }
+
+  @override
+  Future<({Failure? failure, bool isSuccess})> deleteDoctor(String doctorId) async {
+    try {
+      await remoteDataSource.deleteDoctor(doctorId);
       return (failure: null, isSuccess: true);
     } on ServerException catch (e) {
       return (failure: ServerFailure(e.message), isSuccess: false);

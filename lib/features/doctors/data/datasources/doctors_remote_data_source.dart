@@ -3,8 +3,10 @@ import '../../../../core/error/exceptions.dart';
 import '../models/doctor_model.dart';
 
 abstract class DoctorsRemoteDataSource {
-  Future<List<DoctorModel>> getDoctors();
+  Stream<List<DoctorModel>> getDoctorsStream();
   Future<void> addDoctor(DoctorModel doctor);
+  Future<void> updateDoctor(DoctorModel doctor);
+  Future<void> deleteDoctor(String doctorId);
   Future<void> seedMockDoctors();
 }
 
@@ -14,9 +16,8 @@ class DoctorsRemoteDataSourceImpl implements DoctorsRemoteDataSource {
   DoctorsRemoteDataSourceImpl({required this.firestore});
 
   @override
-  Future<List<DoctorModel>> getDoctors() async {
-    try {
-      final snapshot = await firestore.collection('doctors').get();
+  Stream<List<DoctorModel>> getDoctorsStream() {
+    return firestore.collection('doctors').snapshots().asyncMap((snapshot) async {
       if (snapshot.docs.isEmpty) {
         await seedMockDoctors();
         final freshSnapshot = await firestore.collection('doctors').get();
@@ -27,15 +28,31 @@ class DoctorsRemoteDataSourceImpl implements DoctorsRemoteDataSource {
       return snapshot.docs
           .map((doc) => DoctorModel.fromJson(doc.data(), doc.id))
           .toList();
-    } catch (e) {
-      throw ServerException(e.toString());
-    }
+    });
   }
 
   @override
   Future<void> addDoctor(DoctorModel doctor) async {
     try {
       await firestore.collection('doctors').add(doctor.toJson());
+    } catch (e) {
+      throw ServerException(e.toString());
+    }
+  }
+
+  @override
+  Future<void> updateDoctor(DoctorModel doctor) async {
+    try {
+      await firestore.collection('doctors').doc(doctor.id).update(doctor.toJson());
+    } catch (e) {
+      throw ServerException(e.toString());
+    }
+  }
+
+  @override
+  Future<void> deleteDoctor(String doctorId) async {
+    try {
+      await firestore.collection('doctors').doc(doctorId).delete();
     } catch (e) {
       throw ServerException(e.toString());
     }

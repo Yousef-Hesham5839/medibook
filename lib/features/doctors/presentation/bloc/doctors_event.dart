@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import '../../domain/entities/doctor_entity.dart';
 
 abstract class DoctorsEvent extends Equatable {
   const DoctorsEvent();
@@ -7,6 +8,13 @@ abstract class DoctorsEvent extends Equatable {
 }
 
 class FetchDoctorsEvent extends DoctorsEvent {}
+
+class DoctorsUpdatedEvent extends DoctorsEvent {
+  final List<DoctorEntity> doctors;
+  const DoctorsUpdatedEvent(this.doctors);
+  @override
+  List<Object?> get props => [doctors];
+}
 
 class FilterBySpecialtyEvent extends DoctorsEvent {
   final String specialty;
