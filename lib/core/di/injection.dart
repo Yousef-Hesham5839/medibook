@@ -21,6 +21,10 @@ import '../../features/payment/data/datasources/paymob_remote_data_source.dart';
 import '../../features/payment/data/repositories/payment_repository_impl.dart';
 import '../../features/payment/domain/repositories/payment_repository.dart';
 import '../../features/payment/presentation/bloc/payment_bloc.dart';
+import '../../features/appointments/data/datasources/appointments_remote_data_source.dart';
+import '../../features/appointments/data/repositories/appointments_repository_impl.dart';
+import '../../features/appointments/domain/repositories/appointments_repository.dart';
+import '../../features/appointments/presentation/bloc/appointments_bloc.dart';
 
 final getIt = GetIt.instance;
 
@@ -86,5 +90,16 @@ Future<void> setupDependencies() async {
   );
   getIt.registerFactory<PaymentBloc>(
     () => PaymentBloc(repository: getIt()),
+  );
+
+  // Appointments Feature
+  getIt.registerLazySingleton<AppointmentsRemoteDataSource>(
+    () => AppointmentsRemoteDataSourceImpl(firestore: getIt()),
+  );
+  getIt.registerLazySingleton<AppointmentsRepository>(
+    () => AppointmentsRepositoryImpl(remoteDataSource: getIt()),
+  );
+  getIt.registerFactory<AppointmentsBloc>(
+    () => AppointmentsBloc(repository: getIt()),
   );
 }

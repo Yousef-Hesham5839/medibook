@@ -11,6 +11,7 @@ import '../bloc/doctors_event.dart';
 import '../bloc/doctors_state.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/services/notification_service.dart';
+import '../../../appointments/presentation/screens/my_appointments_screen.dart';
 
 class DoctorsListScreen extends StatefulWidget {
   const DoctorsListScreen({super.key});
@@ -51,6 +52,16 @@ class _DoctorsListScreenState extends State<DoctorsListScreen> {
       appBar: AppBar(
         title: Text(l10n.appName),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.event_note),
+            tooltip: l10n.myAppointments,
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const MyAppointmentsScreen()),
+              );
+            },
+          ),
           TextButton(
             onPressed: () => context.read<LocaleCubit>().toggleLocale(),
             child: Text(
