@@ -1,3 +1,4 @@
+import 'doctor_details_screen.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -46,7 +47,8 @@ class _DoctorsListScreenState extends State<DoctorsListScreen> {
             onPressed: () => context.read<LocaleCubit>().toggleLocale(),
             child: Text(
               currentLocale.languageCode == 'en' ? 'عربي' : 'English',
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+              style: const TextStyle(
+                  color: Colors.white, fontWeight: FontWeight.bold),
             ),
           ),
           IconButton(
@@ -73,17 +75,19 @@ class _DoctorsListScreenState extends State<DoctorsListScreen> {
                         icon: const Icon(Icons.clear),
                         onPressed: () {
                           _searchController.clear();
-                          context.read<DoctorsBloc>().add(const SearchDoctorsEvent(''));
+                          context
+                              .read<DoctorsBloc>()
+                              .add(const SearchDoctorsEvent(''));
                         },
                       )
                     : null,
               ),
             ),
           ),
-
           BlocBuilder<DoctorsBloc, DoctorsState>(
             builder: (context, state) {
-              final selected = (state is DoctorsLoaded) ? state.selectedSpecialty : 'All';
+              final selected =
+                  (state is DoctorsLoaded) ? state.selectedSpecialty : 'All';
 
               return SizedBox(
                 height: 44,
@@ -94,7 +98,8 @@ class _DoctorsListScreenState extends State<DoctorsListScreen> {
                   separatorBuilder: (_, __) => const SizedBox(width: 8),
                   itemBuilder: (context, index) {
                     final item = specialties[index];
-                    final isSelected = item.toLowerCase() == selected.toLowerCase();
+                    final isSelected =
+                        item.toLowerCase() == selected.toLowerCase();
 
                     return ChoiceChip(
                       label: Text(item),
@@ -102,10 +107,13 @@ class _DoctorsListScreenState extends State<DoctorsListScreen> {
                       selectedColor: const Color(0xFF0A6EBD),
                       labelStyle: TextStyle(
                         color: isSelected ? Colors.white : Colors.black87,
-                        fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                        fontWeight:
+                            isSelected ? FontWeight.bold : FontWeight.normal,
                       ),
                       onSelected: (_) {
-                        context.read<DoctorsBloc>().add(FilterBySpecialtyEvent(item));
+                        context
+                            .read<DoctorsBloc>()
+                            .add(FilterBySpecialtyEvent(item));
                       },
                     );
                   },
@@ -114,7 +122,6 @@ class _DoctorsListScreenState extends State<DoctorsListScreen> {
             },
           ),
           const SizedBox(height: 8),
-
           Expanded(
             child: BlocBuilder<DoctorsBloc, DoctorsState>(
               builder: (context, state) {
@@ -126,10 +133,13 @@ class _DoctorsListScreenState extends State<DoctorsListScreen> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(state.message, style: const TextStyle(color: Colors.red)),
+                        Text(state.message,
+                            style: const TextStyle(color: Colors.red)),
                         const SizedBox(height: 8),
                         ElevatedButton(
-                          onPressed: () => context.read<DoctorsBloc>().add(FetchDoctorsEvent()),
+                          onPressed: () => context
+                              .read<DoctorsBloc>()
+                              .add(FetchDoctorsEvent()),
                           child: const Text('Retry'),
                         ),
                       ],
@@ -150,75 +160,93 @@ class _DoctorsListScreenState extends State<DoctorsListScreen> {
 
                       return Card(
                         margin: const EdgeInsets.only(bottom: 16),
-                        child: Padding(
-                          padding: const EdgeInsets.all(12.0),
-                          child: Row(
-                            children: [
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(12),
-                                child: CachedNetworkImage(
-                                  imageUrl: doctor.imageUrl,
-                                  width: 80,
-                                  height: 80,
-                                  fit: BoxFit.cover,
-                                  placeholder: (_, __) => Container(
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(16),
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    DoctorDetailsScreen(doctor: doctor),
+                              ),
+                            );
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.all(12.0),
+                            child: Row(
+                              children: [
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(12),
+                                  child: CachedNetworkImage(
+                                    imageUrl: doctor.imageUrl,
                                     width: 80,
                                     height: 80,
-                                    color: Colors.grey[200],
-                                    child: const Center(child: CircularProgressIndicator(strokeWidth: 2)),
-                                  ),
-                                  errorWidget: (_, __, ___) => Container(
-                                    width: 80,
-                                    height: 80,
-                                    color: Colors.grey[200],
-                                    child: const Icon(Icons.person, size: 40),
+                                    fit: BoxFit.cover,
+                                    placeholder: (_, __) => Container(
+                                      width: 80,
+                                      height: 80,
+                                      color: Colors.grey[200],
+                                      child: const Center(
+                                          child: CircularProgressIndicator(
+                                              strokeWidth: 2)),
+                                    ),
+                                    errorWidget: (_, __, ___) => Container(
+                                      width: 80,
+                                      height: 80,
+                                      color: Colors.grey[200],
+                                      child: const Icon(Icons.person, size: 40),
+                                    ),
                                   ),
                                 ),
-                              ),
-                              const SizedBox(width: 14),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      doctor.name,
-                                      style: const TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      doctor.specialty,
-                                      style: TextStyle(
-                                        color: Colors.grey[600],
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Row(
-                                      children: [
-                                        const Icon(Icons.star, color: Colors.amber, size: 16),
-                                        const SizedBox(width: 4),
-                                        Text(
-                                          '${doctor.rating}',
-                                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                const SizedBox(width: 14),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        doctor.name,
+                                        style: const TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold,
                                         ),
-                                        const Spacer(),
-                                        Text(
-                                          '${doctor.consultationFee} EGP',
-                                          style: const TextStyle(
-                                            color: Color(0xFF0A6EBD),
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 14,
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        doctor.specialty,
+                                        style: TextStyle(
+                                          color: Colors.grey[600],
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 6),
+                                      Row(
+                                        children: [
+                                          const Icon(Icons.star,
+                                              color: Colors.amber, size: 16),
+                                          const SizedBox(width: 4),
+                                          Text(
+                                            '${doctor.rating}',
+                                            style: const TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 13),
                                           ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
+                                          const Spacer(),
+                                          Text(
+                                            '${doctor.consultationFee} EGP',
+                                            style: const TextStyle(
+                                              color: Color(0xFF0A6EBD),
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 14,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       );
