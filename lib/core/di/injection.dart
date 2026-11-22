@@ -10,6 +10,10 @@ import '../../features/doctors/data/datasources/doctors_remote_data_source.dart'
 import '../../features/doctors/data/repositories/doctors_repository_impl.dart';
 import '../../features/doctors/domain/repositories/doctors_repository.dart';
 import '../../features/doctors/presentation/bloc/doctors_bloc.dart';
+import '../../features/booking/data/datasources/booking_remote_data_source.dart';
+import '../../features/booking/data/repositories/booking_repository_impl.dart';
+import '../../features/booking/domain/repositories/booking_repository.dart';
+import '../../features/booking/presentation/bloc/booking_bloc.dart';
 
 final getIt = GetIt.instance;
 
@@ -40,5 +44,15 @@ Future<void> setupDependencies() async {
   );
   getIt.registerFactory<DoctorsBloc>(
     () => DoctorsBloc(repository: getIt()),
+  );
+
+  getIt.registerLazySingleton<BookingRemoteDataSource>(
+    () => BookingRemoteDataSourceImpl(firestore: getIt()),
+  );
+  getIt.registerLazySingleton<BookingRepository>(
+    () => BookingRepositoryImpl(remoteDataSource: getIt()),
+  );
+  getIt.registerFactory<BookingBloc>(
+    () => BookingBloc(repository: getIt()),
   );
 }
