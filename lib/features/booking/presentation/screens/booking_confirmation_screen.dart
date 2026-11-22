@@ -10,6 +10,7 @@ import '../bloc/booking_bloc.dart';
 import '../bloc/booking_event.dart';
 import '../bloc/booking_state.dart';
 import '../../../../core/services/notification_service.dart';
+import '../../../payment/presentation/screens/payment_screen.dart';
 
 class BookingConfirmationScreen extends StatelessWidget {
   final DoctorEntity doctor;
@@ -77,16 +78,29 @@ class _BookingConfirmationView extends StatelessWidget {
                     color: Colors.green, size: 60),
                 title: const Text('Booking Confirmed!'),
                 content: Text(
-                  'Your appointment with ${doctor.name} on $displayDate at $selectedTime has been booked successfully.',
+                  'Your appointment with ${doctor.name} on $displayDate at $selectedTime has been booked successfully.\n\nWould you like to pay the consultation fee online now?',
                 ),
                 actions: [
-                  ElevatedButton(
+                  TextButton(
                     onPressed: () {
                       Navigator.pop(context); // Close dialog
                       Navigator.pop(context); // Back from confirm
                       Navigator.pop(context); // Back to doctors list
                     },
-                    child: const Text('Done'),
+                    child: const Text('Pay Later at Clinic'),
+                  ),
+                  ElevatedButton(
+                    onPressed: () {
+                      Navigator.pop(context); // Close dialog
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              PaymentScreen(appointment: state.appointment),
+                        ),
+                      );
+                    },
+                    child: Text(l10n.payNow),
                   ),
                 ],
               ),
