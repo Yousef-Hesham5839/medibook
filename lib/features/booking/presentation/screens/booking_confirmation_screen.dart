@@ -9,6 +9,7 @@ import '../../../doctors/domain/entities/doctor_entity.dart';
 import '../bloc/booking_bloc.dart';
 import '../bloc/booking_event.dart';
 import '../bloc/booking_state.dart';
+import '../../../../core/services/notification_service.dart';
 
 class BookingConfirmationScreen extends StatelessWidget {
   final DoctorEntity doctor;
@@ -62,11 +63,18 @@ class _BookingConfirmationView extends StatelessWidget {
       body: BlocConsumer<BookingBloc, BookingState>(
         listener: (context, state) {
           if (state is BookingSuccess) {
+            NotificationService.showInAppNotification(
+              title: 'Booking Confirmed! 🩺',
+              body:
+                  'Appointment with ${doctor.name} on $displayDate at $selectedTime is scheduled.',
+            );
+
             showDialog(
               context: context,
               barrierDismissible: false,
               builder: (_) => AlertDialog(
-                icon: const Icon(Icons.check_circle_outline, color: Colors.green, size: 60),
+                icon: const Icon(Icons.check_circle_outline,
+                    color: Colors.green, size: 60),
                 title: const Text('Booking Confirmed!'),
                 content: Text(
                   'Your appointment with ${doctor.name} on $displayDate at $selectedTime has been booked successfully.',
@@ -85,7 +93,8 @@ class _BookingConfirmationView extends StatelessWidget {
             );
           } else if (state is BookingError) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.message), backgroundColor: Colors.red),
+              SnackBar(
+                  content: Text(state.message), backgroundColor: Colors.red),
             );
           }
         },
@@ -105,31 +114,40 @@ class _BookingConfirmationView extends StatelessWidget {
                       children: [
                         Text(
                           doctor.name,
-                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                              fontSize: 18, fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 4),
-                        Text(doctor.specialty, style: TextStyle(color: Colors.grey[600])),
+                        Text(doctor.specialty,
+                            style: TextStyle(color: Colors.grey[600])),
                         const Divider(height: 24),
                         Row(
                           children: [
-                            const Icon(Icons.calendar_today, size: 18, color: Color(0xFF0A6EBD)),
+                            const Icon(Icons.calendar_today,
+                                size: 18, color: Color(0xFF0A6EBD)),
                             const SizedBox(width: 8),
-                            Text(displayDate, style: const TextStyle(fontWeight: FontWeight.w600)),
+                            Text(displayDate,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w600)),
                           ],
                         ),
                         const SizedBox(height: 8),
                         Row(
                           children: [
-                            const Icon(Icons.access_time, size: 18, color: Color(0xFF0A6EBD)),
+                            const Icon(Icons.access_time,
+                                size: 18, color: Color(0xFF0A6EBD)),
                             const SizedBox(width: 8),
-                            Text(selectedTime, style: const TextStyle(fontWeight: FontWeight.w600)),
+                            Text(selectedTime,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w600)),
                           ],
                         ),
                         const Divider(height: 24),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(l10n.fee, style: const TextStyle(fontSize: 15)),
+                            Text(l10n.fee,
+                                style: const TextStyle(fontSize: 15)),
                             Text(
                               '${doctor.consultationFee} EGP',
                               style: const TextStyle(
@@ -166,9 +184,11 @@ class _BookingConfirmationView extends StatelessWidget {
                       ? const SizedBox(
                           height: 24,
                           width: 24,
-                          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                          child: CircularProgressIndicator(
+                              color: Colors.white, strokeWidth: 2),
                         )
-                      : Text(l10n.confirmBooking, style: const TextStyle(fontSize: 16)),
+                      : Text(l10n.confirmBooking,
+                          style: const TextStyle(fontSize: 16)),
                 ),
               ],
             ),

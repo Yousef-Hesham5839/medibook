@@ -14,6 +14,7 @@ import 'features/doctors/presentation/bloc/doctors_bloc.dart';
 import 'features/doctors/presentation/bloc/doctors_event.dart';
 import 'features/doctors/presentation/screens/doctors_list_screen.dart';
 import 'firebase_options.dart';
+import 'core/services/notification_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -39,6 +40,7 @@ class MediBookApp extends StatelessWidget {
         builder: (context, locale) {
           return MaterialApp(
             title: 'MediBook',
+            scaffoldMessengerKey: scaffoldMessengerKey,
             debugShowCheckedModeBanner: false,
             theme: AppTheme.lightTheme,
             locale: locale,

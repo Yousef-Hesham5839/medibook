@@ -9,6 +9,8 @@ import '../../../auth/presentation/bloc/auth_event.dart';
 import '../bloc/doctors_bloc.dart';
 import '../bloc/doctors_event.dart';
 import '../bloc/doctors_state.dart';
+import '../../../../core/di/injection.dart';
+import '../../../../core/services/notification_service.dart';
 
 class DoctorsListScreen extends StatefulWidget {
   const DoctorsListScreen({super.key});
@@ -32,6 +34,12 @@ class _DoctorsListScreenState extends State<DoctorsListScreen> {
   void dispose() {
     _searchController.dispose();
     super.dispose();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    getIt<NotificationService>().initialize();
   }
 
   @override
