@@ -6,6 +6,10 @@ import '../../features/auth/data/datasources/auth_remote_data_source.dart';
 import '../../features/auth/data/repositories/auth_repository_impl.dart';
 import '../../features/auth/domain/repositories/auth_repository.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
+import '../../features/doctors/data/datasources/doctors_remote_data_source.dart';
+import '../../features/doctors/data/repositories/doctors_repository_impl.dart';
+import '../../features/doctors/domain/repositories/doctors_repository.dart';
+import '../../features/doctors/presentation/bloc/doctors_bloc.dart';
 
 final getIt = GetIt.instance;
 
@@ -21,12 +25,20 @@ Future<void> setupDependencies() async {
       firestore: getIt(),
     ),
   );
-
   getIt.registerLazySingleton<AuthRepository>(
     () => AuthRepositoryImpl(remoteDataSource: getIt()),
   );
-
   getIt.registerFactory<AuthBloc>(
     () => AuthBloc(repository: getIt()),
+  );
+
+  getIt.registerLazySingleton<DoctorsRemoteDataSource>(
+    () => DoctorsRemoteDataSourceImpl(firestore: getIt()),
+  );
+  getIt.registerLazySingleton<DoctorsRepository>(
+    () => DoctorsRepositoryImpl(remoteDataSource: getIt()),
+  );
+  getIt.registerFactory<DoctorsBloc>(
+    () => DoctorsBloc(repository: getIt()),
   );
 }
