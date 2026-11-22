@@ -3,9 +3,13 @@
   "appName": "MediBook",
   "login": "Login",
   "register": "Register",
+  "createAccount": "Create Account",
   "email": "Email",
   "password": "Password",
-  "name": "Full Name",
+  "fullName": "Full Name",
+  "dontHaveAccount": "Don't have an account?",
+  "alreadyHaveAccount": "Already have an account?",
+  "home": "Home",
   "doctors": "Doctors",
   "myAppointments": "My Appointments",
   "bookNow": "Book Now",
@@ -23,5 +27,8 @@
   "pending": "Pending",
   "confirmed": "Confirmed",
   "cancelled": "Cancelled",
-  "paid": "Paid"
+  "paid": "Paid",
+  "welcome": "Welcome",
+  "role": "Role",
+  "searchDoctors": "Search doctors..."
 }

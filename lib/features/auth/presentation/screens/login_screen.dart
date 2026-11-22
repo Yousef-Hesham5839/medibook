@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../../core/l10n/app_localizations.dart';
+import '../../../../core/l10n/locale_cubit.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
@@ -37,7 +39,27 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final currentLocale = Localizations.localeOf(context);
+
     return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        actions: [
+          TextButton(
+            onPressed: () => context.read<LocaleCubit>().toggleLocale(),
+            child: Text(
+              currentLocale.languageCode == 'en' ? 'عربي' : 'English',
+              style: const TextStyle(
+                color: Color(0xFF0A6EBD),
+                fontWeight: FontWeight.bold,
+                fontSize: 16,
+              ),
+            ),
+          ),
+        ],
+      ),
       body: BlocConsumer<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state is AuthError) {
@@ -65,28 +87,22 @@ class _LoginScreenState extends State<LoginScreen> {
                         color: Color(0xFF0A6EBD),
                       ),
                       const SizedBox(height: 16),
-                      const Text(
-                        'MediBook',
+                      Text(
+                        l10n.appName,
                         textAlign: TextAlign.center,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontSize: 32,
                           fontWeight: FontWeight.bold,
                           color: Color(0xFF0A6EBD),
                         ),
                       ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Book top doctors easily',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: Colors.grey[600], fontSize: 16),
-                      ),
                       const SizedBox(height: 36),
                       TextFormField(
                         controller: _emailController,
                         keyboardType: TextInputType.emailAddress,
-                        decoration: const InputDecoration(
-                          labelText: 'Email',
-                          prefixIcon: Icon(Icons.email_outlined),
+                        decoration: InputDecoration(
+                          labelText: l10n.email,
+                          prefixIcon: const Icon(Icons.email_outlined),
                         ),
                         validator: (value) =>
                             value == null || !value.contains('@') ? 'Enter a valid email' : null,
@@ -95,9 +111,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       TextFormField(
                         controller: _passwordController,
                         obscureText: true,
-                        decoration: const InputDecoration(
-                          labelText: 'Password',
-                          prefixIcon: Icon(Icons.lock_outline),
+                        decoration: InputDecoration(
+                          labelText: l10n.password,
+                          prefixIcon: const Icon(Icons.lock_outline),
                         ),
                         validator: (value) =>
                             value == null || value.length < 6 ? 'Password must be 6+ chars' : null,
@@ -111,13 +127,13 @@ class _LoginScreenState extends State<LoginScreen> {
                                 width: 24,
                                 child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
                               )
-                            : const Text('Login', style: TextStyle(fontSize: 16)),
+                            : Text(l10n.login, style: const TextStyle(fontSize: 16)),
                       ),
                       const SizedBox(height: 16),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Text("Don't have an account?"),
+                          Text(l10n.dontHaveAccount),
                           TextButton(
                             onPressed: () {
                               Navigator.push(
@@ -125,7 +141,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 MaterialPageRoute(builder: (_) => const RegisterScreen()),
                               );
                             },
-                            child: const Text('Register'),
+                            child: Text(l10n.register),
                           ),
                         ],
                       ),

@@ -18,13 +18,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get register => 'إنشاء حساب';
 
   @override
+  String get createAccount => 'إنشاء حساب جديد';
+
+  @override
   String get email => 'البريد الإلكتروني';
 
   @override
   String get password => 'كلمة المرور';
 
   @override
-  String get name => 'الاسم الكامل';
+  String get fullName => 'الاسم الكامل';
+
+  @override
+  String get dontHaveAccount => 'ليس لديك حساب؟';
+
+  @override
+  String get alreadyHaveAccount => 'لديك حساب بالفعل؟';
+
+  @override
+  String get home => 'الرئيسية';
 
   @override
   String get doctors => 'الأطباء';
@@ -66,7 +78,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get admin => 'لوحة الإدارة';
 
   @override
-  String get fee => 'رسوم الاستشارة';
+  String get fee => 'رسوم الكشف';
 
   @override
   String get pending => 'قيد الانتظار';
@@ -79,4 +91,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get paid => 'مدفوع';
+
+  @override
+  String get welcome => 'أهلاً بك';
+
+  @override
+  String get role => 'الدور';
+
+  @override
+  String get searchDoctors => 'ابحث عن طبيب...';
 }

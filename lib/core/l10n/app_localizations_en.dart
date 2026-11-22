@@ -18,13 +18,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get register => 'Register';
 
   @override
+  String get createAccount => 'Create Account';
+
+  @override
   String get email => 'Email';
 
   @override
   String get password => 'Password';
 
   @override
-  String get name => 'Full Name';
+  String get fullName => 'Full Name';
+
+  @override
+  String get dontHaveAccount => 'Don\'t have an account?';
+
+  @override
+  String get alreadyHaveAccount => 'Already have an account?';
+
+  @override
+  String get home => 'Home';
 
   @override
   String get doctors => 'Doctors';
@@ -79,4 +91,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paid => 'Paid';
+
+  @override
+  String get welcome => 'Welcome';
+
+  @override
+  String get role => 'Role';
+
+  @override
+  String get searchDoctors => 'Search doctors...';
 }
